@@ -123,6 +123,32 @@
 }
 
 /* ----------------------------------------------------------------
+   3a. THEME TOGGLE ICONS
+   ---------------------------------------------------------------- */
+
+/* Each icon is explicitly shown/hidden based on data-theme-mode on <html>.
+   Using html[data-theme-mode="X"] selectors avoids the :where([attr],[attr] *)
+   selector issue where * matches all descendants. */
+
+[data-theme-icon="moon"],
+[data-theme-icon="sun"],
+[data-theme-icon="auto"] {
+  display: none;
+}
+
+html[data-theme-mode="dark"] [data-theme-icon="moon"] {
+  display: block;
+}
+
+html[data-theme-mode="light"] [data-theme-icon="sun"] {
+  display: block;
+}
+
+html[data-theme-mode="auto"] [data-theme-icon="auto"] {
+  display: block;
+}
+
+/* ----------------------------------------------------------------
    3. ACCESSIBILITY
    ---------------------------------------------------------------- */
 
