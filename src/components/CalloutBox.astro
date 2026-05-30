@@ -21,12 +21,15 @@ if (!config[level]) {
 const { icon: Icon, label, borderClass, iconClass } = config[level];
 ---
 
-<div class={`flex gap-3 border-l-4 ${borderClass} pl-4 py-3 bg-muted/30 dark:bg-muted/10 rounded-r-md`}>
-  <span class={`shrink-0 mt-0.5 ${iconClass}`} aria-hidden="true">
-    <Icon size={20} stroke="currentColor" />
-  </span>
+<div class={`flex gap-3 border-l-4 ${borderClass} pl-4 my-4 bg-muted/30 dark:bg-muted/10 rounded-r-md`}>
+  
   <div class="flex-1 min-w-0">
-    <p class="font-semibold text-foreground mb-1">{label}</p>
+    <p class="flex items-center gap-2 font-semibold text-foreground mb-1">
+    <span class={`inline-flex shrink-0 ${iconClass}`} aria-hidden="true">
+      <Icon size={20} stroke="currentColor" />
+    </span>
+    <span>{label}</span>
+  </p>
     <div class="text-foreground/80">
       <slot />
     </div>
