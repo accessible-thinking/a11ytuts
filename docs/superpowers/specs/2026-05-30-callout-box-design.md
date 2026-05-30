@@ -50,19 +50,19 @@ Dark/light mode: all colors adapt via existing CSS variable system.
 1. `src/components/CalloutBox.astro` — new component
 2. `src/layouts/Base.astro` — pass `CalloutBox` via `components` prop on `<Content />`
 
-No new dependencies. No build pipeline changes.
+**New dependency:** `lucide-astro`
 
 ## Component Structure
 
 `CalloutBox.astro`:
 - Props: `level: 'info' | 'tip' | 'warning' | 'danger'`
 - Slot: default slot for MDX content
-- Renders: `<div>` with border-left accent, icon, label, and `<slot />`
+- Renders: `<div>` with border-left accent, lucide icon, bold label, and `<slot />`
 - Styling: Tailwind CSS, uses existing design tokens
 
 ## Implementation Notes
 
-- Icon rendering via inline SVG (no icon library dependency needed — simple shapes)
+- Icons from `lucide-astro`: `Info`, `Lightbulb`, `TriangleAlert`, `OctagonX`
+- Icons use `stroke="currentColor"` and inherit parent text color — `dark:` variants apply automatically via Tailwind
 - Tailwind v4 — use `@theme` CSS variables or arbitrary values for the accent colors
-- Respect existing dark mode class: `dark:` variant on all color utilities
 - The `components` prop on `<Content />` follows Astro's MDX provider pattern
