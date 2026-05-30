@@ -123,6 +123,33 @@
 }
 
 /* ----------------------------------------------------------------
+   3. ACCESSIBILITY
+   ---------------------------------------------------------------- */
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  z-index: 9999;
+  padding: 0.5rem 1rem;
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 500;
+  font-size: 0.875rem;
+  text-decoration: none;
+  border-radius: var(--radius);
+  transition: top 0.1s ease-out;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 0;
+  left: 0;
+  outline: none;
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.5);
+}
+
+/* ----------------------------------------------------------------
    3. COMPONENT STYLES
    ---------------------------------------------------------------- */
 
