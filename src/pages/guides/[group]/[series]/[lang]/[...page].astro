@@ -1,5 +1,6 @@
 ---
 import Base from '../../../../../layouts/Base.astro';
+import CalloutBox from '../../../../../components/CalloutBox.astro';
 import { getCollection, render } from 'astro:content';
 import fs from 'fs';
 import path from 'path';
@@ -226,7 +227,7 @@ const description = isIndex
     {isIndex && indexContent && (
       <>
         <div class="prose max-w-none mb-8">
-          <indexContent.Content />
+          <indexContent.Content components={{ CalloutBox }} />
         </div>
         <div class="space-y-4">
           {tutorials.map((tutorial) => (
@@ -258,7 +259,7 @@ const description = isIndex
           </div>
         )}
         <div class="prose max-w-none">
-          <tutorialContent.Content />
+          <tutorialContent.Content components={{ CalloutBox }} />
         </div>
         <div class="flex justify-between mt-16 pt-8 border-t border-border">
           {prev ? (
