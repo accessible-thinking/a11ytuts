@@ -1,0 +1,33 @@
+---
+import { Copy, Check } from '@lucide/astro';
+---
+
+<div class="code-block-wrapper">
+  <slot />
+  <button class="copy-btn" aria-label="Copy code" data-copy-btn>
+    <span class="icon-copy"><Copy size={14} /></span>
+    <span class="icon-check hidden"><Check size={14} /></span>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll('[data-copy-btn]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const wrapper = btn.closest('.code-block-wrapper');
+      const pre = wrapper?.querySelector('pre');
+      if (!pre) return;
+      const code = pre.innerText;
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.querySelector('.icon-copy')?.classList.add('hidden');
+        btn.querySelector('.icon-check')?.classList.remove('hidden');
+        setTimeout(() => {
+          btn.querySelector('.icon-copy')?.classList.remove('hidden');
+          btn.querySelector('.icon-check')?.classList.add('hidden');
+        }, 2000);
+      } catch (err) {
+        console.error('Failed to copy:', err);
+      }
+    });
+  });
+</script>
