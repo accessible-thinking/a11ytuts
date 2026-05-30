@@ -27,6 +27,7 @@ Add `<CalloutBox level="info|tip|warning|danger">` support to MDX tutorial files
 - `level` (required): `"info"` | `"tip"` | `"warning"` | `"danger"`
 - Children: full MDX — bold, code, lists, nested code blocks all work
 - No title prop — the level drives icon and label automatically
+- **Validation**: if `level` is not one of the four valid values, the build throws an error — fail fast, never silently render invalid callout boxes
 
 ## Visual Design
 
@@ -66,3 +67,4 @@ Dark/light mode: all colors adapt via existing CSS variable system.
 - Icons use `stroke="currentColor"` and inherit parent text color — `dark:` variants apply automatically via Tailwind
 - Tailwind v4 — use `@theme` CSS variables or arbitrary values for the accent colors
 - The `components` prop on `<Content />` follows Astro's MDX provider pattern
+- `level` validation: use a `switch` or `if/throw` in the Astro component script — Astro throws during build if the error is thrown in the component script during rendering
