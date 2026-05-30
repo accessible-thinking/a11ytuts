@@ -368,7 +368,6 @@
 
 .code-block-wrapper {
   position: relative;
-  border: 1px solid hsl(var(--border));
   border-radius: calc(var(--radius) * 2);
   overflow-x: auto;
   margin: 1em 0;
