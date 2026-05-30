@@ -4,7 +4,9 @@
    ============================================ */
 
 @import "tailwindcss";
-@plugin "@tailwindcss/typography";
+@plugin "@tailwindcss/typography" {
+  darkMode: "class";
+}
 
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant light (&:where([data-theme-mode="light"], [data-theme-mode="light"] *));
