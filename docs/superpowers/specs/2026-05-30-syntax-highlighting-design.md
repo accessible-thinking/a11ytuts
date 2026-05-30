@@ -66,6 +66,13 @@ Dual-theme tokens are applied via CSS — when `html.dark` class is present, Shi
   line-height: 1.6;
 }
 
+/* Always show horizontal scrollbar on small screens so it's obvious */
+@media (max-width: 640px) {
+  .code-block-wrapper pre {
+    overflow-x: scroll;
+  }
+}
+
 /* Dual theme: light mode (default) */
 .code-block-wrapper pre,
 .code-block-wrapper pre span {
