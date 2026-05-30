@@ -4,7 +4,7 @@ import { Copy, Check } from '@lucide/astro';
 
 <div class="code-block-wrapper">
   <slot />
-  <button class="copy-btn" aria-label="Copy code" data-copy-btn>
+  <button data-variant="ghost" data-size="icon" class="copy-btn" aria-label="Copy code" data-copy-btn>
     <span class="icon-copy"><Copy size={14} /></span>
     <span class="icon-check hidden"><Check size={14} /></span>
   </button>
