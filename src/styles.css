@@ -368,24 +368,15 @@
 
 .code-block-wrapper {
   position: relative;
-}
-
-.code-block-wrapper code,
-.code-block-wrapper span.line {
-  display: block;
-  padding: 1.25rem;
+  border: 1px solid hsl(var(--border));
   border-radius: calc(var(--radius) * 2);
   overflow-x: auto;
   margin: 1em 0;
-  font-size: 0.875em;
-  line-height: 1.6;
-  border: 1px solid hsl(var(--border));
 }
 
 /* Always show horizontal scrollbar on small screens so it's obvious */
 @media (max-width: 640px) {
-  .code-block-wrapper code,
-  .code-block-wrapper span.line {
+  .code-block-wrapper {
     overflow-x: scroll;
   }
 }
