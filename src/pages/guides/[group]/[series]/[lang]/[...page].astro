@@ -1,0 +1,280 @@
+---
+import Base from '../../../../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import fs from 'fs';
+import path from 'path';
+
+export async function getStaticPaths() {
+  const guidesDir = './src/content/guides';
+  const groups = await getCollection('groups');
+
+  const paths: Array<{
+    params: { group: string; series: string; lang: string; page?: string };
+    props: { isIndex: boolean; seriesData: any };
+  }> = [];
+
+  for (const group of groups) {
+    const groupSlug = group.id;
+    const groupPath = path.join(guidesDir, groupSlug);
+
+    if (!fs.existsSync(groupPath)) continue;
+
+    const seriesDirs = fs.readdirSync(groupPath).filter(f => {
+      return fs.statSync(path.join(groupPath, f)).isDirectory();
+    });
+
+    for (const seriesSlug of seriesDirs) {
+      const indexJsonPath = path.join(groupPath, seriesSlug, 'index.json');
+      if (!fs.existsSync(indexJsonPath)) continue;
+
+      const indexJson = JSON.parse(fs.readFileSync(indexJsonPath, 'utf-8'));
+      const seriesDir = path.join(groupPath, seriesSlug);
+
+      const availableLangs = fs.readdirSync(seriesDir).filter(f =>
+        fs.statSync(path.join(seriesDir, f)).isDirectory()
+      );
+
+      for (const lang of availableLangs) {
+        // Index page - no page param
+        paths.push({
+          params: {
+            group: groupSlug,
+            series: seriesSlug,
+            lang,
+          },
+          props: {
+            isIndex: true,
+            seriesData: indexJson,
+          },
+        });
+
+        // Tutorial pages
+        const langDir = path.join(seriesDir, lang);
+        const tutorialFiles = fs.readdirSync(langDir).filter(f =>
+          f.endsWith('.mdx') && f !== 'index.mdx'
+        );
+
+        for (const file of tutorialFiles) {
+          const pageSlug = file.replace('.mdx', '');
+          paths.push({
+            params: {
+              group: groupSlug,
+              series: seriesSlug,
+              lang,
+              page: pageSlug,
+            },
+            props: {
+              isIndex: false,
+              seriesData: indexJson,
+            },
+          });
+        }
+      }
+    }
+  }
+
+  return paths;
+}
+
+const { group, series: seriesSlug, lang, page: pageSlug } = Astro.params;
+const { isIndex } = Astro.props;
+
+const seriesDir = path.join('./src/content/guides', group, seriesSlug);
+const authors = JSON.parse(fs.readFileSync('./src/data/authors.json', 'utf-8'));
+
+const allTutorials = await getCollection('tutorials');
+// The index entry has id like "principles/colour-contrast/en" (no trailing slash)
+// Tutorial entries have id like "principles/colour-contrast/en/introduction"
+const seriesTutorials = allTutorials.filter(t => {
+  const prefix = `${group}/${seriesSlug}/${lang}`;
+  return t.id === prefix || t.id.startsWith(`${prefix}/`);
+});
+
+const availableLangs = fs.readdirSync(seriesDir).filter(f =>
+  fs.statSync(path.join(seriesDir, f)).isDirectory()
+);
+
+const alternateUrls: Record<string, string> = {};
+for (const l of availableLangs) {
+  const altPath = pageSlug
+    ? `/guides/${group}/${seriesSlug}/${l}/${pageSlug}`
+    : `/guides/${group}/${seriesSlug}/${l}`;
+  alternateUrls[l] = altPath;
+}
+
+interface TutorialMeta {
+  id: string;
+  slug: string;
+  pageNum: number;
+  title: string;
+  description: string;
+  isDraft: boolean;
+}
+
+const seriesIndexEntry = seriesTutorials.find(t =>
+  t.id === `${group}/${seriesSlug}/${lang}` ||
+  t.id === `${group}/${seriesSlug}/${lang}/index.mdx`
+);
+
+const allGroups = await getCollection('groups');
+const groupEntry = allGroups.find(g => g.id === group);
+
+const tutorials: TutorialMeta[] = seriesTutorials
+  .filter(t => {
+    // Exclude the index entry (id = "group/series/lang" or ends with "group/series/lang/index.mdx")
+    if (t.id === `${group}/${seriesSlug}/${lang}`) return false;
+    if (t.id.endsWith('/index.mdx') || t.id.endsWith('/index')) return false;
+    return true;
+  })
+  .map(t => {
+    let fileName = t.id;
+    const prefixWithSlash = `${group}/${seriesSlug}/${lang}/`;
+    if (t.id.startsWith(prefixWithSlash)) {
+      fileName = t.id.replace(prefixWithSlash, '').replace('.mdx', '');
+    } else if (t.id.startsWith(`${group}/${seriesSlug}/${lang}`)) {
+      // For id like "principles/colour-contrast/en" (no trailing slash) - shouldn't happen for tutorials but handle it
+      fileName = t.id.split('/').pop()?.replace('.mdx', '') ?? t.id;
+    } else {
+      fileName = t.id.split('/').pop()?.replace('.mdx', '') ?? t.id;
+    }
+    return {
+      id: t.id,
+      slug: fileName,
+      pageNum: t.data.pageNum ?? 0,
+      title: t.data.title ?? fileName,
+      description: t.data.description ?? '',
+      isDraft: t.data.isDraft ?? false,
+    };
+  })
+  .filter(t => !t.isDraft);
+
+tutorials.sort((a, b) => a.pageNum - b.pageNum);
+
+let indexContent: { Content: any } | null = null;
+if (isIndex) {
+  const indexEntry = seriesTutorials.find(t => t.id === `${group}/${seriesSlug}/${lang}` || t.id === `${group}/${seriesSlug}/${lang}/index.mdx`);
+  if (indexEntry) {
+    const rendered = await render(indexEntry);
+    indexContent = { Content: rendered.Content };
+  }
+}
+
+let tutorialContent: { Content: any } | null = null;
+let tutorialEntry: (typeof allTutorials)[0] | null = null;
+if (!isIndex && pageSlug) {
+  tutorialEntry = seriesTutorials.find(t => t.id === `${group}/${seriesSlug}/${lang}/${pageSlug}.mdx` || t.id === `${group}/${seriesSlug}/${lang}/${pageSlug}`) ?? null;
+  if (tutorialEntry) {
+    const rendered = await render(tutorialEntry);
+    tutorialContent = { Content: rendered.Content };
+  }
+}
+
+const totalWords = tutorials.reduce((sum, t) => sum + t.description.split(' ').length * 2, 0);
+const readingTime = Math.max(1, Math.round(totalWords / 200));
+
+const currentIndex = tutorials.findIndex(t => t.slug === pageSlug);
+const prev = currentIndex > 0 ? tutorials[currentIndex - 1] : null;
+const next = currentIndex < tutorials.length - 1 ? tutorials[currentIndex + 1] : null;
+
+const tutorialAuthors = (tutorialEntry?.data.authors ?? []).map((key: string) => authors[key]).filter(Boolean);
+const publishDate = tutorialEntry?.data.publishDate ? new Date(tutorialEntry.data.publishDate) : undefined;
+
+const title = isIndex
+  ? (seriesIndexEntry?.data.title ?? seriesSlug)
+  : (tutorials.find(t => t.slug === pageSlug)?.title ?? pageSlug ?? '');
+
+const description = isIndex
+  ? (seriesTutorials.find(t => t.id === `${group}/${seriesSlug}/${lang}/index.mdx`)?.data.description ?? '')
+  : (tutorialEntry?.data.description ?? '');
+---
+
+<Base title={title} description={description} ogType={isIndex ? 'website' : 'article'} publishDate={publishDate} hreflang={alternateUrls}>
+  <section class="container mx-auto px-4 py-16">
+    <nav class="text-sm mb-4">
+      <a href="/guides">All Guides</a> /{' '}
+      <a href={`/guides/${group}/`}>{groupEntry?.data.name ?? group}</a> /{' '}
+      {isIndex ? (
+        seriesIndexEntry?.data.title ?? seriesSlug
+      ) : (
+        <a href={`/guides/${group}/${seriesSlug}/${lang}`}>{seriesIndexEntry?.data.title ?? seriesSlug}</a>
+      )}
+    </nav>
+
+    <h1 class="text-4xl font-bold mb-4">{title}</h1>
+
+    {isIndex && (
+      <p class="text-xl text-muted-foreground mb-8">Series · {tutorials.length} tutorials · ~{readingTime} min read</p>
+    )}
+
+    {!isIndex && tutorialEntry && (
+      <p class="text-xl text-muted-foreground mb-8">{description}</p>
+    )}
+
+    {availableLangs.length > 1 && isIndex && (
+      <div class="mb-8 flex gap-4">
+        {availableLangs.map((l) => (
+          <a
+            href={`/guides/${group}/${seriesSlug}/${l}`}
+            class={`btn ${l === lang ? 'btn-primary' : 'btn-outline'}`}
+          >
+            {l === 'en' ? 'English' : 'Español'}
+          </a>
+        ))}
+      </div>
+    )}
+
+    {isIndex && indexContent && (
+      <>
+        <div class="prose max-w-none mb-8">
+          <indexContent.Content />
+        </div>
+        <div class="space-y-4">
+          {tutorials.map((tutorial) => (
+            <div class="card">
+              <div class="card-header">
+                <p class="text-sm text-muted-foreground mb-1">Page {tutorial.pageNum}</p>
+                <h2 class="card-title">
+                  <a href={`/guides/${group}/${seriesSlug}/${lang}/${tutorial.slug}`}>{tutorial.title}</a>
+                </h2>
+              </div>
+              <div class="card-content">
+                <p class="text-muted-foreground">{tutorial.description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </>
+    )}
+
+    {!isIndex && tutorialContent && (
+      <>
+        {tutorialAuthors.length > 0 && (
+          <div class="flex gap-4 mb-8">
+            {tutorialAuthors.map((author: any) => (
+              <div class="flex items-center gap-2">
+                <span>{author.name}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <div class="prose max-w-none">
+          <tutorialContent.Content />
+        </div>
+        <div class="flex justify-between mt-16 pt-8 border-t border-border">
+          {prev ? (
+            <a href={`/guides/${group}/${seriesSlug}/${lang}/${prev.slug}`} class="btn btn-ghost text-left font-bold">
+              <span aria-label="go previous">←</span>
+              <span>{prev.title}</span>
+            </a>
+          ) : <div />}
+          {next && (
+            <a href={`/guides/${group}/${seriesSlug}/${lang}/${next.slug}`} class="btn btn-ghost text-right font-bold">
+              <span>{next.title}</span>
+              <span aria-label="go next">→</span>
+            </a>
+          )}
+        </div>
+      </>
+    )}
+  </section>
+</Base>

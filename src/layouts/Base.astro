@@ -1,0 +1,118 @@
+---
+import '../styles.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogType?: string;
+  publishDate?: Date;
+  hreflang?: Record<string, string>;
+}
+
+const {
+  title,
+  description = 'A collection of tutorial guides',
+  ogType = 'website',
+  publishDate,
+  hreflang = {},
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const alternateUrls = Object.entries(hreflang).map(([lang, url]) => ({
+  lang,
+  url: new URL(url, Astro.site).toString(),
+}));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <link rel="canonical" href={canonicalURL.toString()} />
+    {alternateUrls.map(({ lang, url }) => (
+      <link rel="alternate" hreflang={lang} href={url} />
+    ))}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    {publishDate && (
+      <meta property="article:published_time" content={publishDate.toISOString()} />
+    )}
+    <script>
+      (() => {
+        const modes = ['light', 'dark', 'auto'];
+        let themeMode = localStorage.getItem('themeMode') || 'auto';
+
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        function applyTheme(mode:string) {
+          const isDark = mode === 'dark' || (mode === 'auto' && prefersDark);
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.setAttribute('data-theme-mode', mode);
+          const label = document.querySelector('[data-theme-label]');
+          if (label) label.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+        }
+
+        applyTheme(themeMode);
+
+        document.addEventListener('theme:toggle', () => {
+          const idx = modes.indexOf(themeMode);
+          themeMode = modes[(idx + 1) % modes.length];
+          localStorage.setItem('themeMode', themeMode);
+          applyTheme(themeMode);
+        });
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+          if (!localStorage.getItem('themeMode') || localStorage.getItem('themeMode') === 'auto') {
+            document.documentElement.classList.toggle('dark', e.matches);
+          }
+        });
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <header class="border-b border-border">
+      <nav class="container mx-auto px-4 py-4 flex gap-6 items-center">
+        <a href="/" class="font-bold">A11y Tuts</a>
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
+        <div class="ml-auto flex items-center gap-2">
+          <button
+            data-slot="button"
+            data-variant="ghost"
+            data-size="icon"
+            aria-label="Toggle theme"
+            aria-describedby="theme-label"
+            onclick="document.dispatchEvent(new CustomEvent('theme:toggle'))"
+            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50">
+            <span class="hidden dark:block light:hidden auto:hidden">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg>
+            </span>
+            <span class="block dark:hidden light:block auto:hidden">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </span>
+            <span class="hidden dark:hidden light:hidden auto:block">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="none" d="M0 0h24v24H0z"/><g fill="none"><path d="M21.5 17.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/><path stroke="currentColor" stroke-linecap="square" stroke-width="2" d="M22 9.5V3H2v14h8.5M4 21h6.5m8-6.5v-1.25m0 1.25a3 3 0 0 0 0 6m0-6a3 3 0 1 1 0 6m0 0v1.25M15.902 16l-1.083-.625M21.098 19l1.083.625M21.098 16l1.083-.625M15.9 19l-1.082.625"/></g></svg>
+            </span>
+            <span class="sr-only">Toggle theme</span>
+          </button>
+          <span id="theme-label" data-theme-label class="sr-only" aria-live="polite">Auto</span>
+        </div>
+      </nav>
+    </header>
+    <main class="flex-1">
+      <slot />
+    </main>
+    <footer class="border-t border-border mt-16">
+      <div class="container mx-auto px-4 py-8 flex gap-6">
+        <nav class="flex gap-6">
+          <a href="/guides">Guides</a>
+          <a href="/about">About</a>
+        </nav>
+        <span class="text-muted-foreground">© 2026 A11y Tuts</span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,101 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import fs from 'fs';
+import path from 'path';
+
+export async function getStaticPaths() {
+  const groups = await getCollection('groups');
+  return groups.map(group => ({
+    params: { group: group.id },
+    props: { groupEntry: group },
+  }));
+}
+
+const { group } = Astro.params;
+const { groupEntry } = Astro.props;
+
+const guidesDir = './src/content/guides';
+const groupPath = path.join(guidesDir, group);
+
+interface SeriesEntry {
+  slug: string;
+  order: number;
+  title: string;
+  description: string;
+  tutorialCount: number;
+  languages: string[];
+}
+
+const seriesList: SeriesEntry[] = [];
+
+if (fs.existsSync(groupPath)) {
+  const seriesDirs = fs.readdirSync(groupPath).filter(f => {
+    return fs.statSync(path.join(groupPath, f)).isDirectory();
+  });
+
+  for (const seriesSlug of seriesDirs) {
+    const indexJsonPath = path.join(groupPath, seriesSlug, 'index.json');
+    if (!fs.existsSync(indexJsonPath)) continue;
+
+    const indexJson = JSON.parse(fs.readFileSync(indexJsonPath, 'utf-8'));
+
+    const langDir = path.join(groupPath, seriesSlug);
+    const langs = fs.readdirSync(langDir).filter(f => {
+      return fs.statSync(path.join(langDir, f)).isDirectory();
+    });
+
+    const enIndexPath = path.join(langDir, 'en', 'index.mdx');
+    let title = seriesSlug;
+    let description = '';
+
+    if (fs.existsSync(enIndexPath)) {
+      const content = fs.readFileSync(enIndexPath, 'utf-8');
+      const titleMatch = content.match(/^title:\s*(.+)$/m);
+      const descMatch = content.match(/^description:\s*(.+)$/m);
+      if (titleMatch) title = titleMatch[1];
+      if (descMatch) description = descMatch[1];
+    }
+
+    const tutorialCount = fs.existsSync(path.join(langDir, 'en'))
+      ? fs.readdirSync(path.join(langDir, 'en')).filter(f => f.endsWith('.mdx') && f !== 'index.mdx').length
+      : 0;
+
+    seriesList.push({
+      slug: seriesSlug,
+      order: indexJson.order,
+      title,
+      description,
+      tutorialCount,
+      languages: langs,
+    });
+  }
+}
+
+seriesList.sort((a, b) => a.order - b.order);
+---
+
+<Base title={groupEntry.data.name} description={groupEntry.data.description}>
+  <section class="container mx-auto px-4 py-16">
+    <nav class="text-sm mb-4">
+      <a href="/guides">All Guides</a> / {groupEntry.data.name}
+    </nav>
+    <h1 class="text-4xl font-bold mb-2">{groupEntry.data.name}</h1>
+    <p class="text-xl text-muted-foreground mb-8">{groupEntry.data.description}</p>
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {seriesList.map((series) => (
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <a href={`/guides/${group}/${series.slug}/en/`} class="hover:underline">{series.title}</a>
+            </h2>
+          </div>
+          <div class="card-content">
+            <p class="text-muted-foreground text-sm mb-4">{series.description}</p>
+            <p class="text-sm">{series.tutorialCount} tutorials{series.languages.length > 1 && ` · ${series.languages.length} languages`}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const groups = await getCollection('groups');
+groups.sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="A11y Tuts" description="A collection of tutorial guides covering accessibility principles, practices, and patterns.">
+  <section class="hero container mx-auto px-4 py-16">
+    <h1 class="text-4xl font-bold mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="16" height="22" aria-hidden="true" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;display:inline-block;width:1.2em;height:auto;margin:-.16em .02em 0 .02em" viewBox="0 0 605 416"><path d="M85.672 71.5c.012-.02 0-.012-.012 0zm-.531-.172c0 .012.012.012.012.02-.024-.047-.024-.047-.012-.02m-10.442-.898c.031.059.039.059 0 0" style="fill-rule:nonzero" transform="rotate(179.999 347.6 -93.14)scale(8.09917 -7.9078)"/><path d="M32.45 135.973c-18.049 55.147-18.107 216.107.18 247.58 2.195 3.777 48.36 11.48 49.845-13.912.031-.508-.178-69.836 5.85-98.304 4.16 102.195 2.544 103.331 6.484 106.081 12.139 8.47 49.34 6.75 54.972 3.702 3.457-1.87 4.314-6.675 5.068-10.463 1.833-9.213-1.635-9.342 6.853-117.118 45.73 19.249 66.735 17.32 112.044 1.717 4.64 38.456-4.642 128.934 6.743 134.496 11.517 5.627 43.381 4.818 51.246 2.456 7.295-2.192 4.276-5.086 13.13-93.2 5.116 55.68-3.102 88.433-.697 90.923 7.837 8.111 48.595 8.926 50.766.668 4.977-18.93 8.01-48.982 8.829-81.189.174-6.935 4.801-62.191-2.704-86.596 44.403 38.76 136.032 55.035 179.201-53 25.023-62.619-4.96-72.616-18.324-59.765-11.244 10.812-28.843 90.09-66.963 90.708-85.7 1.387-39.106-96.026-77.192-148.666-41.888-57.895-233.231-16.007-276.852.587-59.76 22.734-94.475 40.513-108.48 83.295m275.362-85.85c3.215-2.161 15.56-.38 2.617 11.147-41.556 37.007-39.873 78.075-5.751 106.072 12.893 10.578 1.114 13.312-5.534 9.09-41.736-26.496-47.05-88.841 8.668-126.308m69.555 68.108c-8.232 10.877-31.229 6.222-29.097-11.231.97-7.937 10.6-17.85 23.955-12.754 7.453 2.843 11.343 15.792 5.142 23.985" style="fill:currentcolor"/></svg>
+      A11y Tuts
+    </h1>
+    <p class="text-xl text-muted-foreground mb-8">A collection of tutorial guides covering accessibility principles, practices, and patterns.</p>
+    <div class="grid gap-6 md:grid-cols-3">
+      {groups.map((group) => (
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <a href={`/guides/${group.id}/`} class="hover:underline">{group.data.name}</a>
+            </h2>
+          </div>
+          <div class="card-content">
+            <p class="text-muted-foreground">{group.data.description}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="mt-8"><a href="/guides" class="btn btn-primary">Browse all guides →</a></p>
+  </section>
+</Base>

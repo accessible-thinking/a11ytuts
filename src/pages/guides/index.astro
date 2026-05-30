@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import fs from 'fs';
+import path from 'path';
+
+const guidesDir = './src/content/guides';
+const groups = await getCollection('groups');
+groups.sort((a, b) => a.data.order - b.data.order);
+
+interface SeriesEntry {
+  slug: string;
+  group: string;
+  order: number;
+  title: string;
+  description: string;
+  tutorialCount: number;
+  languages: string[];
+}
+
+const allSeries: SeriesEntry[] = [];
+
+for (const group of groups) {
+  const groupSlug = group.id;
+  const groupPath = path.join(guidesDir, groupSlug);
+  if (!fs.existsSync(groupPath)) continue;
+
+  const seriesDirs = fs.readdirSync(groupPath).filter(f => {
+    return fs.statSync(path.join(groupPath, f)).isDirectory();
+  });
+
+  for (const seriesSlug of seriesDirs) {
+    const indexJsonPath = path.join(groupPath, seriesSlug, 'index.json');
+    if (!fs.existsSync(indexJsonPath)) continue;
+
+    const indexJson = JSON.parse(fs.readFileSync(indexJsonPath, 'utf-8'));
+
+    const langDir = path.join(groupPath, seriesSlug);
+    const langs = fs.readdirSync(langDir).filter(f => {
+      return fs.statSync(path.join(langDir, f)).isDirectory();
+    });
+
+    const enIndexPath = path.join(langDir, 'en', 'index.mdx');
+    let title = seriesSlug;
+    let description = '';
+
+    if (fs.existsSync(enIndexPath)) {
+      const content = fs.readFileSync(enIndexPath, 'utf-8');
+      const titleMatch = content.match(/^title:\s*(.+)$/m);
+      const descMatch = content.match(/^description:\s*(.+)$/m);
+      if (titleMatch) title = titleMatch[1];
+      if (descMatch) description = descMatch[1];
+    }
+
+    const tutorialCount = fs.existsSync(path.join(langDir, 'en'))
+      ? fs.readdirSync(path.join(langDir, 'en')).filter(f => f.endsWith('.mdx') && f !== 'index.mdx').length
+      : 0;
+
+    allSeries.push({
+      slug: seriesSlug,
+      group: groupSlug,
+      order: indexJson.order,
+      title,
+      description,
+      tutorialCount,
+      languages: langs,
+    });
+  }
+}
+
+// Sort by group order, then series order
+allSeries.sort((a, b) => {
+  const groupOrderA = groups.find(g => g.id === a.group)?.data.order ?? 0;
+  const groupOrderB = groups.find(g => g.id === b.group)?.data.order ?? 0;
+  if (groupOrderA !== groupOrderB) return groupOrderA - groupOrderB;
+  return a.order - b.order;
+});
+---
+
+<Base title="All Guides" description="Browse all tutorial series across principles, practices, and patterns.">
+  <section class="container mx-auto px-4 py-16">
+    <h1 class="text-4xl font-bold mb-8">All Guides</h1>
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {allSeries.map((series) => (
+        <div class="card">
+          <div class="card-header">
+            <p class="text-sm text-muted-foreground mb-1">{series.group}</p>
+            <h2 class="card-title">
+              <a href={`/guides/${series.group}/${series.slug}/`} class="hover:underline">{series.title}</a>
+            </h2>
+          </div>
+          <div class="card-content">
+            <p class="text-muted-foreground text-sm mb-4">{series.description}</p>
+            <p class="text-sm">{series.tutorialCount} tutorials{series.languages.length > 1 && ` · ${series.languages.length} languages`}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

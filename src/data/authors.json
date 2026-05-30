@@ -1,0 +1,13 @@
+{
+  "jsmith": {
+    "name": "Jane Smith",
+    "bio": "Technical writer and frontend developer.",
+    "avatar": "https://ui-avatars.com/api/?name=Jane+Smith&background=random",
+    "links": {
+      "github": "https://github.com/jsmith",
+      "twitter": "https://twitter.com/jsmith"
+    },
+    "role": "Technical Writer",
+    "locale": "en"
+  }
+}
