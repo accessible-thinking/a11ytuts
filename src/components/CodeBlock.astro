@@ -14,9 +14,13 @@ import { Copy, Check } from '@lucide/astro';
   document.querySelectorAll('[data-copy-btn]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const wrapper = btn.closest('.code-block-wrapper');
-      const pre = wrapper?.querySelector('pre');
-      if (!pre) return;
-      const code = pre.innerText;
+      if (!wrapper) return;
+      // Shiki outputs <span class="line"> elements directly (no <pre>/<code>)
+      const lines = wrapper.querySelectorAll('span.line');
+      if (!lines.length) return;
+      const code = Array.from(lines)
+        .map((line) => line.innerText)
+        .join('\n');
       try {
         await navigator.clipboard.writeText(code);
         btn.querySelector('.icon-copy')?.classList.add('hidden');

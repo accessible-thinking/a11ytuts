@@ -228,7 +228,7 @@ const description = isIndex
     {isIndex && indexContent && (
       <>
         <div class="prose max-w-none mb-8">
-          <indexContent.Content components={{ CalloutBox, pre: CodeBlock }} />
+          <indexContent.Content components={{ CalloutBox, code: CodeBlock }} />
         </div>
         <div class="space-y-4">
           {tutorials.map((tutorial) => (
@@ -260,7 +260,7 @@ const description = isIndex
           </div>
         )}
         <div class="prose max-w-none">
-          <tutorialContent.Content components={{ CalloutBox, pre: CodeBlock }} />
+          <tutorialContent.Content components={{ CalloutBox, code: CodeBlock }} />
         </div>
         <div class="flex justify-between mt-16 pt-8 border-t border-border">
           {prev ? (

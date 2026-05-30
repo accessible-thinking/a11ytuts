@@ -370,7 +370,9 @@
   position: relative;
 }
 
-.code-block-wrapper pre {
+.code-block-wrapper code,
+.code-block-wrapper span.line {
+  display: block;
   padding: 1.25rem;
   border-radius: calc(var(--radius) * 2);
   overflow-x: auto;
@@ -382,21 +384,20 @@
 
 /* Always show horizontal scrollbar on small screens so it's obvious */
 @media (max-width: 640px) {
-  .code-block-wrapper pre {
+  .code-block-wrapper code,
+  .code-block-wrapper span.line {
     overflow-x: scroll;
   }
 }
 
-/* Dual theme: light mode (default) */
-.code-block-wrapper pre,
-.code-block-wrapper pre span {
+/* Dual theme: light mode (default) — target Shiki token spans */
+.code-block-wrapper span.line > span {
   color: var(--shiki-light);
   background-color: var(--shiki-light-bg, transparent);
 }
 
 /* Dual theme: dark mode */
-html.dark .code-block-wrapper pre,
-html.dark .code-block-wrapper pre span {
+html.dark .code-block-wrapper span.line > span {
   color: var(--shiki-dark);
   background-color: var(--shiki-dark-bg, transparent);
 }
