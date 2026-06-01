@@ -84,7 +84,7 @@ describe('routes', () => {
     expect($$('h1').first().text().trim()).toBe('Colour Contrast');
   });
 
-  it('renders each tutorial page h1 from frontmatter', () => {
+  it('renders a tutorial page h1 from frontmatter', () => {
     const $$ = $('guides/principles/contrast/en/introduction');
     expect($$('h1').first().text().trim()).toBe('Introduction');
   });
