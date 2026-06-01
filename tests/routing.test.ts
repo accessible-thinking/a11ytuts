@@ -91,14 +91,9 @@ describe('routes', () => {
 
   it('lists a group\'s series in index.json order', () => {
     const $$ = $('guides/principles');
-    const body = $$('body').text();
-    expect(body).toContain('Colour Contrast');
-    expect(body).toContain('Typography');
-
-    const contrastIdx = body.indexOf('Colour Contrast');
-    const typographyIdx = body.indexOf('Typography');
-    expect(contrastIdx).toBeGreaterThan(-1);
-    expect(typographyIdx).toBeGreaterThan(-1);
-    expect(contrastIdx).toBeLessThan(typographyIdx);
+    const titles = $$('h2 a')
+      .map((_, el) => $$(el).text().trim())
+      .get();
+    expect(titles).toEqual(['Colour Contrast', 'Typography']);
   });
 });
