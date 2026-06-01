@@ -315,6 +315,7 @@ Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>"
 - Modify: `src/content.config.ts`
 - Modify: `src/pages/guides/[group]/[series]/[lang]/[...page].astro`
 - Modify: `src/pages/guides/[group]/index.astro`
+- Modify: `src/pages/guides/index.astro` (also has the hardcoded path; same treatment)
 
 - [ ] **Step 1: Update src/content.config.ts**
 
@@ -426,7 +427,7 @@ Run:
 A11YTUTS_CONTENT_DIR=./tests/fixtures/content npx astro build --outDir tests/dist
 ```
 
-Expected: build succeeds. `tests/dist/guides/principles/contrast/en/index.html` and `tests/dist/guides/principles/contrast/en/introduction/index.html` exist. `tests/dist/guides/principles/contrast/en/draft-example/index.html` does **not** exist (drafts are excluded).
+Expected: build succeeds. `tests/dist/guides/principles/contrast/en/index.html` and `tests/dist/guides/principles/contrast/en/introduction/index.html` exist. `tests/dist/guides/principles/contrast/en/draft-example/index.html` **also** exists — drafts are published (per the schema's "draft tutorials get noindex but are published" comment), they are excluded from listings only — this is asserted by the test added in Task 5.
 
 After verification, clean up the smoke-check output so the globalSetup in Task 4 owns it:
 
@@ -541,6 +542,7 @@ describe('routes', () => {
       'guides/principles/contrast/en',
       'guides/principles/contrast/en/introduction',
       'guides/principles/contrast/en/colour-and-meaning',
+      'guides/principles/contrast/en/draft-example',
       'guides/principles/contrast/es',
       'guides/principles/typography/en',
       'guides/principles/typography/en/contrast-basics',
@@ -550,10 +552,6 @@ describe('routes', () => {
     for (const route of expected) {
       expect(existsSync(join(DIST, route, 'index.html')), `missing: ${route}`).toBe(true);
     }
-  });
-
-  it('does not generate a page for draft tutorials', () => {
-    expect(existsSync(join(DIST, 'guides/principles/contrast/en/draft-example/index.html'))).toBe(false);
   });
 
   it('excludes drafts from the series index listing', () => {

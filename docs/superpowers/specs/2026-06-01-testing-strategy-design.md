@@ -96,7 +96,7 @@ Why this shape: 2 groups, 3 series total (multi-series-per-group and multi-group
 
 ## Test Cases (v1)
 
-1. **All expected routes exist** — For every fixture, the expected `tests/dist/guides/<group>/<series>/<lang>/index.html` and (where applicable) `tests/dist/guides/<group>/<series>/<lang>/<tutorial>/index.html` are present. The `draft-example` file is asserted to have **no** page generated.
+1. **All expected routes exist** — For every non-draft fixture, the expected `tests/dist/guides/<group>/<series>/<lang>/index.html` and (where applicable) `tests/dist/guides/<group>/<series>/<lang>/<tutorial>/index.html` are present. **Drafts are published with a generated page** per the existing project design (the schema comment notes "draft tutorials get noindex but are published") — they are excluded from listings only, which is asserted by test 2.
 2. **Drafts are excluded from listings** — `draft-example` does not appear anywhere on the contrast/en series index page.
 3. **Sort order** — On the contrast/en series index, the visible tutorials appear in `pageNum` order (introduction, colour-and-meaning — draft omitted).
 4. **Prev/next correctness** — `introduction` has no prev, next points to `colour-and-meaning`. `colour-and-meaning` prev points to `introduction`, has no next.
@@ -123,10 +123,12 @@ No CI / Netlify changes for v1.
 ## Files Touched
 
 1. `src/content.config.ts` — read content base from `process.env.A11YTUTS_CONTENT_DIR`
-2. `src/pages/guides/[group]/[series]/[lang]/[...page].astro` — replace hardcoded `./src/content/guides` in `getStaticPaths` and frontmatter with the same env-var-derived path
-3. `package.json` — add `vitest`, `cheerio`, `test` and `test:watch` scripts
-4. `tests/setup.ts` — new (vitest globalSetup; sets the env var, runs `astro build` to `tests/dist/`, fails the suite if build fails)
-5. `tests/routing.test.ts` — new
-6. `vitest.config.ts` — new
-7. `tests/fixtures/content/**` — new (fixture tree)
-8. `.gitignore` — ensure `tests/dist/` is ignored
+2. `src/pages/guides/[group]/[series]/[lang]/[...page].astro` — replace hardcoded `./src/content/guides` in `getStaticPaths` and frontmatter with the same env-var-derived path. Note: Astro hoists `getStaticPaths` to module scope while the page frontmatter lives inside the component callback, so `CONTENT_BASE` must be declared in **both** scopes.
+3. `src/pages/guides/[group]/index.astro` — same env-var treatment
+4. `src/pages/guides/index.astro` — same env-var treatment (this file is part of the routing layer too)
+5. `package.json` — add `vitest`, `cheerio`, `test` and `test:watch` scripts
+6. `tests/setup.ts` — new (vitest globalSetup; sets the env var, runs `astro build` to `tests/dist/`, fails the suite if build fails)
+7. `tests/routing.test.ts` — new
+8. `vitest.config.ts` — new
+9. `tests/fixtures/content/**` — new (fixture tree)
+10. `.gitignore` — ensure `tests/dist/` is ignored
