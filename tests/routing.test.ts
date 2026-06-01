@@ -60,4 +60,22 @@ describe('routes', () => {
     expect(cmPrev).toMatch(/^\/guides\/principles\/contrast\/en\/introduction\/?$/);
     expect($$cm('a:has(span[aria-label="go next"])').length).toBe(0);
   });
+
+  it('exposes hreflang alternates on multi-language series pages', () => {
+    const $$ = $('guides/principles/contrast/en');
+    const alts = $$('link[rel="alternate"]')
+      .map((_, el) => ({
+        lang: $$(el).attr('hreflang'),
+        href: $$(el).attr('href') ?? '',
+      }))
+      .get();
+
+    const enAlt = alts.find((a) => a.lang === 'en');
+    const esAlt = alts.find((a) => a.lang === 'es');
+
+    expect(enAlt, 'en hreflang missing').toBeDefined();
+    expect(esAlt, 'es hreflang missing').toBeDefined();
+    expect(enAlt!.href).toContain('/guides/principles/contrast/en');
+    expect(esAlt!.href).toContain('/guides/principles/contrast/es');
+  });
 });
