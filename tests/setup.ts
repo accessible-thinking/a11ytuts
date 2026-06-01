@@ -13,10 +13,13 @@ export default function setup(): void {
   try {
     execSync('npx astro build --outDir tests/dist', {
       stdio: 'inherit',
+      timeout: 5 * 60 * 1000,
     });
-  } catch {
-    throw new Error(
-      'astro build failed during test setup. See output above for details.'
-    );
+  } catch (err) {
+    const message =
+      err instanceof Error && err.message.includes('timed out')
+        ? 'astro build timed out after 5 minutes during test setup. Investigate with `npx astro build --outDir tests/dist` manually.'
+        : 'astro build failed during test setup. See output above for details.';
+    throw new Error(message);
   }
 }
