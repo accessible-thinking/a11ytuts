@@ -16,7 +16,7 @@ const html = (rel: string): string => {
 const $ = (rel: string) => load(html(rel));
 
 describe('routes', () => {
-  it('generates the expected page for every non-draft tutorial', () => {
+  it('generates a page for every expected route (including drafts)', () => {
     const expected = [
       'guides/principles/contrast/en',
       'guides/principles/contrast/en/introduction',
