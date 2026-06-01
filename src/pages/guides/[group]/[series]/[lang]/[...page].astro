@@ -5,9 +5,10 @@ import CodeBlock from '../../../../../components/CodeBlock.astro';
 import { getCollection, render } from 'astro:content';
 import fs from 'fs';
 import path from 'path';
+import { CONTENT_BASE } from '../../../../../lib/content-base';
 
 export async function getStaticPaths() {
-  const guidesDir = './src/content/guides';
+  const guidesDir = path.join(CONTENT_BASE, 'guides');
   const groups = await getCollection('groups');
 
   const paths: Array<{
@@ -81,7 +82,7 @@ export async function getStaticPaths() {
 const { group, series: seriesSlug, lang, page: pageSlug } = Astro.params;
 const { isIndex } = Astro.props;
 
-const seriesDir = path.join('./src/content/guides', group, seriesSlug);
+const seriesDir = path.join(CONTENT_BASE, 'guides', group, seriesSlug);
 const authors = JSON.parse(fs.readFileSync('./src/data/authors.json', 'utf-8'));
 
 const allTutorials = await getCollection('tutorials');

@@ -3,8 +3,9 @@ import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import fs from 'fs';
 import path from 'path';
+import { CONTENT_BASE } from '../../lib/content-base';
 
-const guidesDir = './src/content/guides';
+const guidesDir = path.join(CONTENT_BASE, 'guides');
 const groups = await getCollection('groups');
 groups.sort((a, b) => a.data.order - b.data.order);
 

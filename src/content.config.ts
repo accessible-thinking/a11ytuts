@@ -1,8 +1,9 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { CONTENT_BASE } from './lib/content-base';
 
 const groups = defineCollection({
-  loader: glob({ pattern: '**/*.mdx', base: './src/content/groups' }),
+  loader: glob({ pattern: '**/*.mdx', base: `${CONTENT_BASE}/groups` }),
   schema: z.object({
     name: z.string(),
     description: z.string(),
@@ -11,7 +12,7 @@ const groups = defineCollection({
 });
 
 const tutorials = defineCollection({
-  loader: glob({ pattern: '**/*.mdx', base: './src/content/guides' }),
+  loader: glob({ pattern: '**/*.mdx', base: `${CONTENT_BASE}/guides` }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
