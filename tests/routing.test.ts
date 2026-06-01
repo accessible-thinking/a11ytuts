@@ -39,4 +39,25 @@ describe('routes', () => {
     expect(body).not.toContain('Draft Example');
     expect(body).not.toContain('draft-example');
   });
+
+  it('lists tutorials in pageNum order on the series index', () => {
+    const $$ = $('guides/principles/contrast/en');
+    const titles = $$('h2 a')
+      .map((_, el) => $$(el).text().trim())
+      .get();
+    expect(titles).toEqual(['Introduction', 'Colour and Meaning']);
+  });
+
+  it('sets correct prev/next on the first and last visible tutorial', () => {
+    const $$intro = $('guides/principles/contrast/en/introduction');
+    const $$cm = $('guides/principles/contrast/en/colour-and-meaning');
+
+    const introNext = $$intro('a:has(span[aria-label="go next"])').attr('href');
+    expect(introNext).toMatch(/^\/guides\/principles\/contrast\/en\/colour-and-meaning\/?$/);
+    expect($$intro('a:has(span[aria-label="go previous"])').length).toBe(0);
+
+    const cmPrev = $$cm('a:has(span[aria-label="go previous"])').attr('href');
+    expect(cmPrev).toMatch(/^\/guides\/principles\/contrast\/en\/introduction\/?$/);
+    expect($$cm('a:has(span[aria-label="go next"])').length).toBe(0);
+  });
 });
