@@ -78,4 +78,14 @@ describe('routes', () => {
     expect(enAlt!.href).toContain('/guides/principles/contrast/en');
     expect(esAlt!.href).toContain('/guides/principles/contrast/es');
   });
+
+  it('renders the series index h1 from frontmatter', () => {
+    const $$ = $('guides/principles/contrast/en');
+    expect($$('h1').first().text().trim()).toBe('Colour Contrast');
+  });
+
+  it('renders each tutorial page h1 from frontmatter', () => {
+    const $$ = $('guides/principles/contrast/en/introduction');
+    expect($$('h1').first().text().trim()).toBe('Introduction');
+  });
 });
